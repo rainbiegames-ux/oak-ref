@@ -1,0 +1,351 @@
+#EXTM3U url-tvg="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/EPG/epg-m3upt.xml.xz"
+
+# Portugal TV
+#EXTINF:-1 group-title="Portugal TV" tvg-id="ADBTV.pt" tvg-logo="https://i.ibb.co/HGfTJwt/ADBTV.jpg",ADB TV
+https://live-tv.waytv.pt/adbtv/adbtv/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal TV" tvg-id="AssimePortugal.pt" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/AssimePortugal.pt.png",Assim é Portugal
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+https://video04.logicahost.com.br/assimeportugal/assimeportugal/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal TV" tvg-id="Canal11.pt" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/Canal11.pt.png",Canal 11 Internacional
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+https://dy4isoelz3s0x.cloudfront.net/0_hd.m3u8
+
+#EXTINF:-1 group-title="Portugal TV" tvg-id="TVCancaoNova.pt" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/TVCancaoNova.pt.png",Canção Nova
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+#EXTVLCOPT:http-referrer=https://tv.cancaonova.pt/
+https://5c643ed5107b7.streamlock.net/cancaonova/CancaoNova.stream/manifest.mpd
+
+#EXTINF:-1 group-title="Portugal TV" tvg-id="ConecTVAlgarve.pt" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/ConecTVAlgarve.pt.png",ConecTV Algarve
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+#EXTVLCOPT:http-referrer=https://stream01.msolutionbrasil.com.br/conectv/player.html
+https://stream01.msolutionbrasil.com.br/hls/conectv/live.m3u8
+
+#EXTINF:-1 group-title="Portugal TV" tvg-id="KuriakosCine.pt" tvg-logo="https://i.imgur.com/CZViCwB.jpg",Kuriakos Cine
+https://w2.manasat.com/kcine/smil:kcine.smil/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal TV" tvg-id="KuriakosKids.pt" tvg-logo="https://i.imgur.com/SRX6EPY.png",Kuriakos Kids
+https://w2.manasat.com/kkids/smil:kkids.smil/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal TV" tvg-id="KuriakosMusic.pt" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/KuriakosMusic.pt.png",Kuriakos Music
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+https://w2.manasat.com/kmusic/kmusic.smil/manifest.mpd
+
+#EXTINF:-1 group-title="Portugal TV" tvg-id="KuriakosTV.pt" tvg-logo="https://i.imgur.com/xdAW0D5.png",Kuriakos TV
+https://w1.manasat.com/ktv/smil:ktv.smil/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal TV" tvg-id="ManaIgrejaOnline.pt" tvg-logo="https://i.imgur.com/0IUvfcJ.png",Mana Igreja Online
+https://w1.manasat.com/igrejaonline/smil:igrejaonline.smil/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal TV" tvg-id="NMTTV.pt" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/NMTTV.pt.png",NMT TV
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+#EXTVLCOPT:http-origin=https://www.naminhaterra.com
+#EXTVLCOPT:http-referrer=https://www.naminhaterra.com/
+https://rtmp.w2.stream-sx.com/live/K6Ole9wB/index.m3u8
+
+#EXTINF:-1 group-title="Portugal TV" tvg-id="ONFM.pt" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/ONFM.pt.png",On FM Portugal
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+https://5ce9406b73c33.streamlock.net/ONFM/livestream/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal TV" tvg-id="PortoCanal.pt" tvg-logo="https://i.imgur.com/wsyvP2H.png" tvg-chno="11" tvg-country="PT",Porto Canal
+https://pull-live-156-1.global.ssl.fastly.net/pc5865dc25400thmb-ea6bf03b14fa318f7133/smil:pc1-jhrgyuoqe5865db-68tkgb14fa318f7133f03.smil/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal TV" tvg-id="RFPtv.pt" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/RFPtv.pt.png",RFPtv
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+#EXTVLCOPT:http-origin=https://video.kingcast.com.br
+https://video03.logicahost.com.br/rfptv/rfptv/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal TV" tvg-id="RTP1.pt" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/RTP1_-_Logo_2016.svg/500px-RTP1_-_Logo_2016.svg.png" tvg-chno="1" tvg-country="PT",RTP 1
+https://streaming-live.rtp.pt/liverepeater/smil:rtp1HD.smil/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal TV" tvg-id="RTP2.pt" tvg-logo="https://upload.wikimedia.org/wikipedia/en/4/4d/Rtp2_2016_logo.png" tvg-chno="2" tvg-country="PT",RTP 2
+https://streaming-live.rtp.pt/liverepeater/rtp2.smil/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal TV" tvg-id="RTPAcores.pt" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/RTP_A%C3%A7ores_%282016%29.svg/500px-RTP_A%C3%A7ores_%282016%29.svg.png" tvg-chno="6" tvg-country="PT",RTP Açores
+https://streaming-live.rtp.pt/liverepeater/smil:rtpacoresHD.smil/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal TV" tvg-id="RTPMadeira.pt" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/RTPMadeira.pt.png",RTP Madeira
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+#EXTVLCOPT:http-origin=https://www.rtp.pt
+#EXTVLCOPT:http-referrer=https://www.rtp.pt/play/direto/rtmadeira
+https://streaming-live.rtp.pt/liverepeater/rtpmadeira.smil/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal TV" tvg-id="RTPMundo.pt" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/RTPMundo.pt.png",RTP Mundo
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+#EXTVLCOPT:http-origin=https://www.rtp.pt
+#EXTVLCOPT:http-referrer=https://www.rtp.pt/play/direto/rtpinternacional
+https://streaming-live.rtp.pt/liverepeater/rtpi.smil/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal TV" tvg-id="RTPAfrica.pt" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/RTPAfrica.pt.png",RTP África
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+#EXTVLCOPT:http-origin=https://www.rtp.pt
+#EXTVLCOPT:http-referrer=https://www.rtp.pt/play/direto/rtpafrica
+https://streaming-live.rtp.pt/liverepeater/rtpafrica.smil/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal TV" tvg-id="SICAltaDefinicao.pt" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/SICAltaDefinicao.pt.png",SIC Alta Definição
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+#EXTVLCOPT:http-origin=https://opto.sic.pt
+#EXTVLCOPT:http-referrer=https://opto.sic.pt/
+https://production-fast-sic.content.okast.tv/fa2e8c4385712f9aa54bbe52b1bd9b6b/channels/d9070446-8448-455e-8075-773b1ba12562/cf37a93d-f1fe-472f-b03a-13b53377746b/index.m3u8
+
+#EXTINF:-1 group-title="Portugal TV" tvg-id="SICReplay.pt" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/SICReplay.pt.png",SIC Replay
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+#EXTVLCOPT:http-origin=https://opto.sic.pt
+#EXTVLCOPT:http-referrer=https://opto.sic.pt/
+https://production-fast-sic.content.okast.tv/fa2e8c4385712f9a7dce4ff2dcebac2e/channels/d9070446-8448-455e-8075-773b1ba12562/bec73a74-9427-4443-9829-dc5aba354a07/index.m3u8
+
+#EXTINF:-1 group-title="Portugal TV" tvg-id="TDS.pt" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/TDS.pt.png",TDS
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+#EXTVLCOPT:http-referrer=https://televisaodosul.pt/
+https://load-balancer.azotosolutions.com/cdnedge36/canale5/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal TV" tvg-id="TVMana1.pt" tvg-logo="https://i.imgur.com/6jNqpTP.png",TV Mana 1
+https://w1.manasat.com/tvmana-1/smil:tvmana-1.smil/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal TV" tvg-id="TVMana2.pt" tvg-logo="https://i.imgur.com/VYNjVov.png",TV Mana 2
+https://w1.manasat.com/tvmana-2/smil:tvmana-2.smil/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal TV" tvg-id="TVI.pt" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/TVI.pt.png",TVI
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+#EXTVLCOPT:http-origin=https://tviplayer.iol.pt
+#EXTVLCOPT:http-referrer=https://tviplayer.iol.pt/
+https://raw.githubusercontent.com/LITUATUI/M3UPT/main/M3U/TVI.m3u8
+
+#EXTINF:-1 group-title="Portugal TV" tvg-id="TVIFiccao.pt" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/TVIFiccao.pt.png",TVI Ficção
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+#EXTVLCOPT:http-origin=https://tviplayer.iol.pt
+#EXTVLCOPT:http-referrer=https://tviplayer.iol.pt/
+https://raw.githubusercontent.com/LITUATUI/M3UPT/main/M3U/TVI_Ficcao.m3u8
+
+#EXTINF:-1 group-title="Portugal TV" tvg-id="TVIInternacional.pt" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/TVIInternacional.pt.png",TVI Internacional
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+#EXTVLCOPT:http-origin=https://tviplayer.iol.pt
+#EXTVLCOPT:http-referrer=https://tviplayer.iol.pt/
+https://raw.githubusercontent.com/LITUATUI/M3UPT/main/M3U/TVI_Internacional.m3u8
+
+#EXTINF:-1 group-title="Portugal TV" tvg-id="TVIReality.pt" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/TVIReality.pt.png",TVI Reality
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+#EXTVLCOPT:http-origin=https://tviplayer.iol.pt
+#EXTVLCOPT:http-referrer=https://tviplayer.iol.pt/
+https://raw.githubusercontent.com/LITUATUI/M3UPT/main/M3U/TVI_Reality.m3u8
+
+#EXTINF:-1 group-title="Portugal TV" tvg-id="VPlusTVI.pt" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/VPlusTVI.pt.png",V+ TVI
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+#EXTVLCOPT:http-origin=https://tviplayer.iol.pt
+#EXTVLCOPT:http-referrer=https://tviplayer.iol.pt/
+https://raw.githubusercontent.com/LITUATUI/M3UPT/main/M3U/Vmais_TVI.m3u8
+
+#EXTINF:-1 group-title="Portugal TV" tvg-id="WayTV.pt" tvg-logo="https://i.ibb.co/gdpvKpS/cropped-Asset-1.png",Way TV
+https://wayonecloud.b-cdn.net/waytv/waytv1/playlist.m3u8
+
+# Portugal News
+#EXTINF:-1 group-title="Portugal News" tvg-id="ARTV.pt" tvg-logo="https://i.imgur.com/y00t9hr.png",ARTV
+https://playout172.livextend.cloud/liveiframe/_definst_/liveartvabr/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal News" tvg-id="CNNPortugal.pt" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/CNNPortugal.pt.png",CNN Portugal
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+#EXTVLCOPT:http-origin=https://tviplayer.iol.pt
+#EXTVLCOPT:http-referrer=https://tviplayer.iol.pt/
+https://raw.githubusercontent.com/LITUATUI/M3UPT/main/M3U/CNN_Portugal.m3u8
+
+#EXTINF:-1 group-title="Portugal News" tvg-id="EuronewsPortuguese.fr" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/EuronewsPortuguese.fr.png",Euronews PT
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+https://6e52fb8b.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmxheHhUVi1ldV9FdXJvbmV3c1BvcnR1Z3Vlc19ITFM/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal News" tvg-id="RTP3.pt" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/b/b9/Rtp3.png" tvg-chno="3" tvg-country="PT",RTP 3
+https://streaming-live.rtp.pt/livetvhlsDVR/rtpnHDdvr.smil/playlist.m3u8?DVR=
+
+# Portugal Radio
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/avfm-logo-horizontal.png",AVFM
+https://uk2.streamingpulse.com/ssl/radioavfm
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/logo-BATIDAFM-white.png",batida.fm
+https://stream-hls.bauermedia.pt/batidafm.aac/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/fama.radio.png",Fama Rádio
+https://eu10.fastcast4u.com/famaradio
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/img_6a48101830d423.07827183.png",RFPtv - Rádio só Folclore de Portugal tv
+https://sonic.servsonic.com:8012/stream
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/Antena1-Açores.png",RTP Antena 1 Açores
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+#EXTVLCOPT:http-origin=https://www.rtp.pt
+https://streaming-live.rtp.pt/liveradio/antena1acores80a/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/Antena1-Madeira.png",RTP Antena 1 Madeira
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+#EXTVLCOPT:http-origin=https://www.rtp.pt
+https://streaming-live.rtp.pt/liveradio/antena1madeira80a/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/Antena3-Madeira.png",RTP Antena 3 Madeira
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+#EXTVLCOPT:http-origin=https://www.rtp.pt
+https://streaming-live.rtp.pt/liveradio/antena3madeira80a/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/radioamalialogo.png",Rádio Amália
+http://link.radios.pt/amalia?1487014253471.mp3
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/Radio-Cascais.png",Rádio Cascais
+https://play.radioregional.pt:8220/stream/2/;/stream.mp3
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/logo_Radio_Cidade_FM_256x256.avif",Rádio Cidade FM
+https://stream-hls.bauermedia.pt/cidade.aac/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/logo_Radio_Cidade_Hip_Hop_256x256.avif",Rádio Cidade Hip Hop
+https://stream-hls.bauermedia.pt/cidhiphop.aac/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/logo_Radio_Cidade_Latina_256x256.avif",Rádio Cidade Latina
+https://stream-hls.bauermedia.pt/cidlatina.aac/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/5f68f7d3962619.43822648.png",Rádio Clube de Lamego
+https://stream.zeno.fm/9prct7k8h0hvv
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/logo_big.png",Rádio Comercial
+https://stream-hls.bauermedia.pt/comercial.aac/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/wr-2000s.png",Rádio Comercial 2000s
+https://stream-hls.bauermedia.pt/rcbest2000.aac/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/wr-90.png",Rádio Comercial 90s
+https://stream-hls.bauermedia.pt/rcbest90.aac/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/wr-brasil.png",Rádio Comercial Brasil
+https://stream-hls.bauermedia.pt/rcbrasil.aac/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/noCover.png",Rádio Comercial By Night
+https://stream-hls.bauermedia.pt/rcsoft.aac/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/ybykwjqku6rh.png",Rádio Comercial Dance
+https://stream-hls.bauermedia.pt/rcdance.aac/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/Comercial-Kids.png",Rádio Comercial Kids
+https://stream-hls.bauermedia.pt/rckids.aac/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/noCover.png",Rádio Comercial One Hit Wonders
+https://stream-hls.bauermedia.pt/rchit.aac/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/wr-portugal.png",Rádio Comercial Portugal
+https://stream-hls.bauermedia.pt/rctuga.aac/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/q6clfyhqvcg5.png",Rádio Comercial Rock
+https://stream-hls.rayo.pt/rcrock.aac/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/logo.png",Rádio Linear
+https://nl.digitalrm.pt:8184/stream
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/logod.png",Rádio M80
+https://stream-hls.bauermedia.pt/m80.aac/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/logo_megafm_new.png",Rádio Mega Hits
+https://29023.live.streamtheworld.com/MEGA_HITS_SC
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/logod.png",Rádio MEO Music
+http://centova.radios.pt:8495/;listen.pls
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/logo2.png",Rádio Miúdos
+https://s5.radio.co/s9c516a065/listen
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/1727175050_53334890f450a92b45ef.png",Rádio Monsanto
+https://s9.yesstreaming.net:9029/stream
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/radio-montemuro.png",Rádio Montemuro
+https://shoutcast.htt.pt:8060/radio.mp3
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/Radio-NoAr_156.png",Rádio NoAr
+https://radios3.justweb.pt:8026/stream
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/apple-touch-icon.png",Rádio Observador
+https://playerservices.streamtheworld.com/api/livestream-redirect/OBSERVADOR_ADP.m3u8
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/logod.png",Rádio Orbital
+https://ec2.yesstreaming.net:3025/stream
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/radioportalegre.png",Rádio Portalegre
+http://centova.radios.pt:9492/stream
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/oie_dUXe4SR8xHI0.png",Rádio Portuense
+https://sp0.redeaudio.com:10905/stream
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/radio-quinta-do-conde.png",Rádio Quinta do Conde
+https://sp0.redeaudio.com/8100/stream
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/radio-quantica.png",Rádio Quântica
+https://libretime.radioquantica.com/main.mp3
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/logo-radio1.png",Rádio Regional Arouca
+http://centova.radio.com.pt:8485/stream
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/s25179d.png",Rádio Renascença
+https://25643.live.streamtheworld.com/RADIO_RENASCENCAAAC
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/oitentas.png",Rádio RFM Oitentas
+https://22533.live.streamtheworld.com/GR80SRFMAAC
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/antena1.png",Rádio RTP Antena 1
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+#EXTVLCOPT:http-origin=https://www.rtp.pt
+https://streaming-live.rtp.pt/liveradio/antena180a/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/antena2.png",Rádio RTP Antena 2
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+#EXTVLCOPT:http-origin=https://www.rtp.pt
+https://streaming-live.rtp.pt/liveradio/antena280a/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/antena3.png",Rádio RTP Antena 3
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+#EXTVLCOPT:http-origin=https://www.rtp.pt
+https://streaming-live.rtp.pt/liveradio/antena380a/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/antena1fado.png",Rádio RTP Fado
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+#EXTVLCOPT:http-origin=https://www.rtp.pt
+https://streaming-live.rtp.pt/liveradio/antena1fado80a/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/antena2jazzin.png",Rádio RTP Jazzin'
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+#EXTVLCOPT:http-origin=https://www.rtp.pt
+https://streaming-live.rtp.pt/liveradio/antena2jazzin80a/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/radiolusitania.png",Rádio RTP Lusitânia
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+#EXTVLCOPT:http-origin=https://www.rtp.pt
+https://streaming-live.rtp.pt/liveradio/lusitania80a/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/RTP-Mundo.png",Rádio RTP Mundo
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+#EXTVLCOPT:http-origin=https://www.rtp.pt
+https://streaming-live.rtp.pt/liveradio/rdpint80a/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/logo_RadioZigZag.png",Rádio RTP Zig Zag
+https://streaming-live.rtp.pt/liveradio/zigzag80a/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/RTP-África.png",Rádio RTP África
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+#EXTVLCOPT:http-origin=https://www.rtp.pt
+https://streaming-live.rtp.pt/liveradio/rdpafrica80a/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/antena2opera.png",Rádio RTP Ópera
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+#EXTVLCOPT:http-origin=https://www.rtp.pt
+https://streaming-live.rtp.pt/liveradio/antena2opera80a/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-id="RadioSines.pt" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/RadioSines.pt.png",Rádio Sines
+#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+https://load-balancer.azotosolutions.com/cdnedge19/smil:live19.smil/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/logo-smooth-fm_0.png",Rádio Smooth FM
+https://stream-hls.bauermedia.pt/smooth.aac/playlist.m3u8
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/superfmlogo.png",Rádio Super FM
+https://play.radioregional.pt:8210/stream/2/;/stream.mp3
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/logotipoterranova.png",Rádio Terra Nova
+http://centova.radios.pt:9404/stream
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/logo-tsf.png",Rádio TSF
+http://tsfdirecto.tsf.pt/tsfdirecto.mp3
+
+#EXTINF:-1 group-title="Portugal Radio" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/Logo-RUC-2020_assinaturas_Prancheta-1-copia.png",Rádio Universitária de Coimbra
+https://stream.ruc.pt/high
