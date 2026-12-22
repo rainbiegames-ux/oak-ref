@@ -1,6 +1,6 @@
 # Portugal free IPTV playlist
 
-Reusable builder for a cleaned, health-checked M3U of **free public Portugal** TV, news, and sports streams. Radio stations are omitted by default (pass `--include-radio`). Each build writes two playlists: **Portugal only** (`index.m3u`) and **Portugal plus international public broadcasters** (`index_plus.m3u`).
+Reusable builder for a cleaned, health-checked M3U of **free public Portugal** TV, news, and sports streams. Radio stations are omitted by default (pass `--include-radio`).
 
 Sources (re-fetched on every run):
 
@@ -32,18 +32,39 @@ python build_portugal_playlist.py --include-radio
 | File | What it is |
 | --- | --- |
 | `output/portugal.m3u` → `portugal.m3u`, `index.m3u` | Working Portugal streams only (`#EXTM3U`, `tvg-id`, `tvg-logo`, groups) |
-| `output/portugal_plus.m3u` → `index_plus.m3u` | The same Portugal channels plus an `International` group |
 | `output/failures.log` | Channels that failed, with reason |
 | `output/summary.txt` | Counts and top failures |
 | `cache/` | Last fetched source playlists |
 
-`index.m3u` is Portugal only. `index_plus.m3u` adds M3UPT's international public broadcasters — BBC News, Sky News, DW, France 24, Al Jazeera, CGTN, Euronews in five languages, TRT World, NHK, Das Erste, TV Brasil and others — as a separate `International` group at the end. They are official public streams from the same curated source as the Portugal channels, so the plus list can be used on its own to get everything in one playlist. Encrypted feeds (anything carrying a DRM key) are never published.
+The playlist is Portugal only. The Portuguese-language lists out there (iptv-org's `languages/por.m3u` and its mirrors) add no Portugal channel: their Portugal-tagged entries are already covered by the sources above, and the rest is mostly Brazil. Encrypted feeds (anything carrying a DRM key) are never published.
 
-Stream checks use a real **GET** (not HEAD) with an 8–10s timeout and require HLS (`#EXTM3U` / `.m3u8`), DASH (`MPD`), MPEG-TS, or a valid audio stream. A live manifest is not proof of life, so HLS is followed one variant playlist and one segment deep (DASH to its first media file): a stale manifest whose streams are gone does not count as working, and DRM-encrypted feeds are rejected.
+Stream checks use a real **GET** (not HEAD) with an 8–10s timeout and require HLS (`#EXTM3U` / `.m3u8`), DASH (`MPD`), MPEG-TS, or a valid audio stream. A live manifest is not proof of life, so HLS is followed one variant playlist and one segment deep (DASH to its first media file): a stale manifest whose streams are gone does not count as working, and DRM-encrypted feeds are rejected. RTP's servers answer `204` for hours at a time when a channel is blacked out or off air, so an RTP address that was in the previous playlist keeps its place through that; remove it from `portugal.m3u` to drop it for good.
+
+## Firewall test
+
+Every run also writes out the streams the filter rejected as piracy (paid-channel restreams and unauthorized restreams). They never enter a playlist; they are targets for testing a firewall that is meant to block them.
+
+| File | What it is |
+| --- | --- |
+| `output/block_targets.tsv` | Rejected URLs with reason, name and host |
+| `output/block_hosts.txt` | The same hosts, one per line, for firewall / DNS-filter import |
+
+They come only from what the filter rejects in the sources above; nothing is added from elsewhere, and whether they still stream is never checked — a block test does not need that.
+
+`firewall_test.py` measures what a firewall does with them, using the legitimate playlist as the control:
+
+```bash
+python firewall_test.py scan --targets output/block_targets.tsv --out piracy-inside.json
+python firewall_test.py scan --playlist index.m3u --out legit-inside.json
+# repeat both commands from outside the firewall (for example on a phone hotspot) with *-outside.json names
+python firewall_test.py compare --piracy piracy-inside.json piracy-outside.json --legit legit-inside.json legit-outside.json
+```
+
+A pirate target counts as blocked only if it answers from outside and not from inside, and the report says which layer stopped it (DNS, TCP, TLS). Targets that are dead from outside too carry no verdict. Any legitimate stream that stops answering from inside is a false positive.
 
 ## VLC
 
-**Local file:** Media → Open File → `portugal.m3u` or `index_plus.m3u` (this folder), or `output/portugal.m3u`.
+**Local file:** Media → Open File → `portugal.m3u` or `index.m3u` (this folder), or `output/portugal.m3u`.
 
 **Network stream on your LAN:** host the file with **Threadfin** on Unraid (Apps → Threadfin), add this playlist, then paste Threadfin’s M3U URL into Media → Open Network Stream.
 
@@ -57,4 +78,4 @@ Every free official Portuguese stream is already in the list; the three source l
 
 This playlist is a text index of **free public official streams** only. It is not a restream host.
 
-**Publishing:** `git push` this repo's `main` to `github.com/rainbiegames-ux/oak-ref`. The raw URLs served to players are `.../oak-ref/main/index.m3u` (Portugal) and `.../oak-ref/main/index_plus.m3u` (Portugal plus international); both files are copies written by the build.
+**Publishing:** `git push` this repo's `main` to `github.com/rainbiegames-ux/oak-ref`. The raw URL served to players is `.../oak-ref/main/index.m3u`, a copy of `portugal.m3u` written by the build.

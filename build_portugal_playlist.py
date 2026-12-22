@@ -6,9 +6,9 @@ URL with a real GET (not HEAD), and writes a well-formed M3U of working
 channels plus a failure log and summary. Radio stations are omitted unless
 you pass --include-radio.
 
-Two playlists are written: portugal.m3u (Portugal only, published as
-index.m3u) and portugal_plus.m3u (the same channels plus international
-public broadcasters in an "International" group, published as index_plus.m3u).
+portugal.m3u is the playlist; index.m3u is the copy served to players. The
+restreams the filter rejects are written to output/block_targets.* as targets
+for testing a firewall; see firewall_test.py.
 
 Re-run anytime:
 
@@ -178,6 +178,10 @@ ID_ALIASES = {
 }
 
 EXTINF_ATTR_RE = re.compile(r'([\w-]+)="([^"]*)"')
+
+# Filter rejects that a firewall is expected to block. They never enter a
+# playlist; they are written out as targets for testing such a firewall.
+BLOCK_TARGET_REASONS = ("premium", "unauthorized_restream")
 IPV4_HOST_RE = re.compile(r"^\d{1,3}(?:\.\d{1,3}){3}$")
 
 
@@ -194,8 +198,6 @@ class Channel:
     headers: dict[str, str] = field(default_factory=dict)
     kodi_props: list[str] = field(default_factory=list)
     vlc_opts: list[str] = field(default_factory=list)
-    # True for M3UPT's international public broadcasters (the "plus" playlist only).
-    international: bool = False
 
     def metadata_score(self) -> tuple:
         clean_name = 1 if not re.search(r"\(\d{3,4}p\)", self.name) else 0
@@ -470,7 +472,6 @@ def keep_channel(
     source_id: str,
     include_beachcams: bool,
     include_radio: bool = False,
-    include_international: bool = False,
 ) -> tuple[bool, str]:
     if is_youtube(ch.url):
         return False, "youtube"
@@ -510,8 +511,6 @@ def keep_channel(
                 if re.search(r"fuel\s*tv\s*br", ch.name, re.I):
                     return False, "not_portugal"
                 return True, "ok"
-            if include_international:
-                return True, "international"
             return False, "not_portugal"
         if include_beachcams and group == "beachcam":
             return True, "ok"
@@ -521,8 +520,6 @@ def keep_channel(
     if country and country != "pt":
         return False, "not_portugal"
     if tagged_not_pt:
-        if include_international:
-            return True, "international"
         return False, "not_portugal"
     if country == "pt":
         return True, "ok"
@@ -532,8 +529,6 @@ def keep_channel(
 
 
 def classify_group(ch: Channel) -> str:
-    if ch.international:
-        return "International"
     orig = ch.group_title.strip().lower()
     blob = f"{ch.name} {ch.tvg_id}"
     if orig in {"rádios", "radios", "portugal radio"} or re.match(
@@ -609,10 +604,6 @@ def canonical_name(name: str) -> str:
 
 
 def channel_key(ch: Channel) -> str:
-    # On the international list, key by name: separate feeds such as
-    # "Bloomberg TV Europe" or DW.de@Arabic share a tvg-id with their parent.
-    if ch.international:
-        return "name:" + canonical_name(ch.name)
     if ch.tvg_id:
         return "id:" + normalize_id(ch.tvg_id)
     return "name:" + canonical_name(ch.name)
@@ -890,7 +881,6 @@ def write_m3u(path: Path, channels: list[tuple[Channel, CheckResult]]) -> None:
         "Portugal News": [],
         "Portugal Radio": [],
         "Portugal Beachcam": [],
-        "International": [],
     }
     for ch, result in channels:
         grouped.setdefault(classify_group(ch), []).append((ch, result))
@@ -901,7 +891,6 @@ def write_m3u(path: Path, channels: list[tuple[Channel, CheckResult]]) -> None:
         "Portugal News",
         "Portugal Radio",
         "Portugal Beachcam",
-        "International",
     ]
     lines = [
         f'#EXTM3U url-tvg="{EPG_URL}"',
@@ -936,6 +925,28 @@ def write_m3u(path: Path, channels: list[tuple[Channel, CheckResult]]) -> None:
     path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
 
 
+def write_block_targets(stem: Path, targets: list[tuple[Channel, str]]) -> None:
+    """Write the filter's piracy rejects as reachability-test targets.
+
+    <stem>.tsv holds one rejected URL per line with its reason; <stem>.hosts is
+    the bare host list that firewalls and DNS filters import. They are targets
+    to test a firewall with, not a playlist.
+    """
+    rows = sorted(
+        {
+            (reason, ch.name.replace("\t", " "), urlparse(ch.url).hostname or "", ch.url.strip())
+            for ch, reason in targets
+        }
+    )
+    Path(f"{stem}.tsv").write_text(
+        "\n".join(["reason\tname\thost\turl"] + ["\t".join(row) for row in rows]) + "\n",
+        encoding="utf-8",
+    )
+    hosts = sorted({row[2] for row in rows if row[2]})
+    Path(f"{stem}.hosts").write_text("\n".join(hosts) + "\n", encoding="utf-8")
+    log(f"Block-test targets: {len(rows)} rejected URLs on {len(hosts)} hosts -> {stem}.tsv / {stem}.hosts")
+
+
 def write_failures(path: Path, rows: list[tuple[Channel, CheckResult]]) -> None:
     lines = ["name\tsource\treason\turl"]
     rows_sorted = sorted(rows, key=lambda pair: (pair[1].reason, pair[0].name.casefold()))
@@ -955,7 +966,6 @@ def write_summary(
     working: list[tuple[Channel, CheckResult]],
     failed: list[tuple[Channel, CheckResult]],
     elapsed: float,
-    portugal: int = 0,
 ) -> str:
     group_counts: dict[str, int] = {}
     for ch, _ in working:
@@ -997,7 +1007,6 @@ def write_summary(
         f"Unique stream URLs: {unique}",
         f"Tested: {tested}",
         f"Working: {len(working)}",
-        f"Portugal playlist: {portugal} channels; plus playlist with international: {len(working)}",
         f"Failed: {len(failed)}",
         "",
         "Working by group:",
@@ -1050,6 +1059,34 @@ def probe_all(
     return working, failed
 
 
+def published_urls(path: Path) -> set[str]:
+    """Stream URLs of the playlist a previous build left behind."""
+    if not path.exists():
+        return set()
+    text = path.read_text(encoding="utf-8")
+    return {line.strip() for line in text.splitlines() if line.startswith(("http://", "https://"))}
+
+
+def rtp_blackouts(
+    failed: list[tuple[Channel, CheckResult]], published: set[str], chosen: set[str]
+) -> list[tuple[Channel, CheckResult]]:
+    """Published RTP addresses that RTP is currently refusing with HTTP 204.
+
+    RTP's servers answer "204, retry" for hours while a channel is blacked out
+    or off air, then serve the same address again. Dropping it would only lose
+    the channel until the next refresh, so it keeps its place. Remove it from
+    portugal.m3u to drop it for good.
+    """
+    kept: list[tuple[Channel, CheckResult]] = []
+    for ch, result in failed:
+        url = ch.url.strip()
+        key = channel_key(ch)
+        if url in published and key not in chosen and is_rtp_cdn(url) and result.reason == "http_204":
+            chosen.add(key)
+            kept.append((ch, result))
+    return kept
+
+
 def build(args: argparse.Namespace) -> int:
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -1058,6 +1095,7 @@ def build(args: argparse.Namespace) -> int:
     fetched_counts: dict[str, int] = {}
     kept: list[Channel] = []
     skipped: dict[str, int] = {}
+    block_targets: list[tuple[Channel, str]] = []
 
     for src in SOURCES:
         dest = CACHE_DIR / f"{src['id']}.m3u"
@@ -1072,21 +1110,15 @@ def build(args: argparse.Namespace) -> int:
         fetched_counts[src["id"]] = len(parsed)
         log(f"  {len(parsed)} entries")
         for ch in parsed:
-            ok, reason = keep_channel(
-                ch,
-                src["id"],
-                args.include_beachcams,
-                args.include_radio,
-                include_international=True,
-            )
+            ok, reason = keep_channel(ch, src["id"], args.include_beachcams, args.include_radio)
             if ok:
-                if reason == "international":
-                    ch = replace(ch, international=True)
                 if normalize_id(ch.tvg_id) == "fifaplus.uk":
                     ch = replace(ch, name="FIFA+ Português")
                 kept.append(ch)
             else:
                 skipped[reason] = skipped.get(reason, 0) + 1
+                if reason in BLOCK_TARGET_REASONS:
+                    block_targets.append((ch, reason))
 
     unique = [
         ensure_rtp_player_headers(ch) for ch in expand_official_variants(merge_by_url(kept))
@@ -1094,27 +1126,29 @@ def build(args: argparse.Namespace) -> int:
     log(f"Kept {len(kept)} FTA/Portugal entries, {len(unique)} unique URLs")
     if skipped:
         log("Filter skips: " + ", ".join(f"{k}={v}" for k, v in sorted(skipped.items())))
+    write_block_targets(OUTPUT_DIR / "block_targets", block_targets)
 
     log(f"Testing {len(unique)} streams (timeout={args.timeout}s, concurrency={args.concurrency})...")
     working, failed = probe_all(unique, timeout=args.timeout, concurrency=args.concurrency)
     selected = pick_best_per_channel(working)
-    # The published Portugal list stays Portugal-only; international channels go
-    # into a second "plus" playlist.
-    portugal_only = [pair for pair in selected if not pair[0].international]
     dropped_alts = len(working) - len(selected)
     if dropped_alts:
         log(f"Dropped {dropped_alts} duplicate working URL(s) for the same channel")
+    blacked_out = rtp_blackouts(
+        failed, published_urls(ROOT / "portugal.m3u"), {channel_key(ch) for ch, _ in selected}
+    )
+    if blacked_out:
+        log("RTP is refusing these right now; kept from the previous playlist: "
+            + ", ".join(ch.name for ch, _ in blacked_out))
+    selected.extend(blacked_out)
 
     playlist_path = OUTPUT_DIR / "portugal.m3u"
-    plus_path = OUTPUT_DIR / "portugal_plus.m3u"
     failures_path = OUTPUT_DIR / "failures.log"
     summary_path = OUTPUT_DIR / "summary.txt"
-    write_m3u(playlist_path, portugal_only)
-    write_m3u(plus_path, selected)
+    write_m3u(playlist_path, selected)
     playlist_text = playlist_path.read_text(encoding="utf-8")
     (ROOT / "portugal.m3u").write_text(playlist_text, encoding="utf-8")
     (ROOT / "index.m3u").write_text(playlist_text, encoding="utf-8")
-    (ROOT / "index_plus.m3u").write_text(plus_path.read_text(encoding="utf-8"), encoding="utf-8")
     write_failures(failures_path, failed)
     summary = write_summary(
         summary_path,
@@ -1125,13 +1159,11 @@ def build(args: argparse.Namespace) -> int:
         working=selected,
         failed=failed,
         elapsed=time.time() - started,
-        portugal=len(portugal_only),
     )
     meta = {
         "playlist": str(playlist_path),
-        "working": len(portugal_only),
-        "plus_playlist": str(plus_path),
-        "plus_working": len(selected),
+        "working": len(selected),
+        "rtp_blackouts_kept": len(blacked_out),
         "failed": len(failed),
         "unique": len(unique),
     }
@@ -1139,11 +1171,10 @@ def build(args: argparse.Namespace) -> int:
     log("")
     log(summary)
     log(f"Wrote {playlist_path}")
-    log(f"Wrote {plus_path}")
     log(f"Wrote {failures_path}")
     log(f"Wrote {summary_path}")
-    log(f"Published copies: {ROOT / 'index.m3u'} (Portugal), {ROOT / 'index_plus.m3u'} (plus international)")
-    return 0 if portugal_only else 1
+    log(f"Published copy: {ROOT / 'index.m3u'}")
+    return 0 if selected else 1
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
