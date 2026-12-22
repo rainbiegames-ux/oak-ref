@@ -6,6 +6,10 @@ URL with a real GET (not HEAD), and writes a well-formed M3U of working
 channels plus a failure log and summary. Radio stations are omitted unless
 you pass --include-radio.
 
+Two playlists are written: portugal.m3u (Portugal only, published as
+index.m3u) and portugal_plus.m3u (the same channels plus international
+public broadcasters in an "International" group, published as index_plus.m3u).
+
 Re-run anytime:
 
     python build_portugal_playlist.py
@@ -27,7 +31,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Iterable
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parent
@@ -190,6 +194,8 @@ class Channel:
     headers: dict[str, str] = field(default_factory=dict)
     kodi_props: list[str] = field(default_factory=list)
     vlc_opts: list[str] = field(default_factory=list)
+    # True for M3UPT's international public broadcasters (the "plus" playlist only).
+    international: bool = False
 
     def metadata_score(self) -> tuple:
         clean_name = 1 if not re.search(r"\(\d{3,4}p\)", self.name) else 0
@@ -360,7 +366,9 @@ def channel_from_extinf(
     kodi_props: list[str],
 ) -> Channel | None:
     attrs = dict(EXTINF_ATTR_RE.findall(inf))
-    name = inf.split(",", 1)[-1].strip() if "," in inf else attrs.get("tvg-name", "")
+    # The display name is what follows the LAST comma: attribute values such as
+    # a user-agent can contain commas of their own.
+    name = inf.rsplit(",", 1)[-1].strip() if "," in inf else attrs.get("tvg-name", "")
     name = clean_name(name)
     if not name or not url.startswith(("http://", "https://")):
         return None
@@ -458,7 +466,11 @@ def is_radio(ch: Channel) -> bool:
 
 
 def keep_channel(
-    ch: Channel, source_id: str, include_beachcams: bool, include_radio: bool = False
+    ch: Channel,
+    source_id: str,
+    include_beachcams: bool,
+    include_radio: bool = False,
+    include_international: bool = False,
 ) -> tuple[bool, str]:
     if is_youtube(ch.url):
         return False, "youtube"
@@ -466,13 +478,15 @@ def keep_channel(
         return False, "radio"
     if is_premium(ch):
         return False, "premium"
-    if DROP_NAME_RE.search(ch.name):
-        return False, "not_portugal"
+    # A DRM #KODIPROP only ever belongs to an encrypted feed: never publish the key.
+    if any("drm" in prop.lower() for prop in ch.kodi_props):
+        return False, "drm"
     if is_unauthorized_restream(ch.url):
         return False, "unauthorized_restream"
 
     group = ch.group_title.strip().lower()
     country = tvg_country(ch.tvg_id)
+    tagged_not_pt = bool(DROP_NAME_RE.search(ch.name))
 
     if source_id == "m3upt":
         if group in SKIP_M3UPT_GROUPS and not (
@@ -480,13 +494,15 @@ def keep_channel(
         ):
             return False, f"skipped_group:{ch.group_title}"
         if group == "rádios" or group == "radios":
+            if tagged_not_pt:
+                return False, "not_portugal"
             return include_radio, "ok" if include_radio else "radio"
         if group == "fallback":
             if "euronews" in ch.name.lower() and "pt" in ch.name.lower():
                 return True, "ok"
             return False, "fallback_non_pt"
         if group == "tv":
-            if country == "pt":
+            if country == "pt" and not tagged_not_pt:
                 return True, "ok"
             if "euronews" in ch.name.lower() and re.search(r"\bpt\b", ch.name, re.I):
                 return True, "ok"
@@ -494,6 +510,8 @@ def keep_channel(
                 if re.search(r"fuel\s*tv\s*br", ch.name, re.I):
                     return False, "not_portugal"
                 return True, "ok"
+            if include_international:
+                return True, "international"
             return False, "not_portugal"
         if include_beachcams and group == "beachcam":
             return True, "ok"
@@ -501,6 +519,10 @@ def keep_channel(
 
     # iptv-org / DearBulut / Free-TV: Portugal-tagged only
     if country and country != "pt":
+        return False, "not_portugal"
+    if tagged_not_pt:
+        if include_international:
+            return True, "international"
         return False, "not_portugal"
     if country == "pt":
         return True, "ok"
@@ -510,6 +532,8 @@ def keep_channel(
 
 
 def classify_group(ch: Channel) -> str:
+    if ch.international:
+        return "International"
     orig = ch.group_title.strip().lower()
     blob = f"{ch.name} {ch.tvg_id}"
     if orig in {"rádios", "radios", "portugal radio"} or re.match(
@@ -585,6 +609,10 @@ def canonical_name(name: str) -> str:
 
 
 def channel_key(ch: Channel) -> str:
+    # On the international list, key by name: separate feeds such as
+    # "Bloomberg TV Europe" or DW.de@Arabic share a tvg-id with their parent.
+    if ch.international:
+        return "name:" + canonical_name(ch.name)
     if ch.tvg_id:
         return "id:" + normalize_id(ch.tvg_id)
     return "name:" + canonical_name(ch.name)
@@ -650,13 +678,128 @@ def classify_body(body: bytes, content_type: str, url: str) -> str:
 PASS_KINDS = {"hls", "dash", "mpegts", "audio"}
 
 
-def http_get(url: str, headers: dict[str, str], timeout: float) -> tuple[int, str, bytes, str]:
+def http_get(
+    url: str, headers: dict[str, str], timeout: float, limit: int = 16384
+) -> tuple[int, str, bytes, str]:
     req = Request(url, headers=headers, method="GET")
     with urlopen(req, timeout=timeout, context=_ssl_context()) as resp:
         status = getattr(resp, "status", 200) or 200
         ctype = resp.headers.get("Content-Type", "")
-        body = maybe_decompress(resp.read(16384))
+        body = maybe_decompress(resp.read(limit))
         return status, ctype, body, resp.geturl()
+
+
+def _follow(
+    url: str, headers: dict[str, str], timeout: float, limit: int = 16384
+) -> tuple[int, str, bytes, str] | str:
+    """GET one part of a stream. On failure a short reason replaces the tuple."""
+    try:
+        return http_get(url, headers, timeout, limit)
+    except HTTPError as exc:
+        return f"http_{exc.code}"
+    except Exception as exc:  # noqa: BLE001 - whatever stops us here stops the player too
+        return type(exc).__name__
+
+
+def _as_text(body: bytes) -> str:
+    return maybe_decompress(body).decode("utf-8", errors="replace").lstrip("\ufeff").lstrip()
+
+
+def _hls_uris(text: str) -> list[str]:
+    """The URI lines of an HLS manifest: everything that is not a tag."""
+    return [line.strip() for line in text.splitlines() if line.strip() and not line.startswith("#")]
+
+
+# Key tags that name a DRM system. Plain AES-128 (no KEYFORMAT) plays fine in VLC.
+HLS_DRM_RE = re.compile(r'#EXT-X-(?:SESSION-)?KEY:[^\n]*(SAMPLE-AES|KEYFORMAT="(com\.apple|urn:uuid))')
+
+
+def hls_dead_reason(body: bytes, url: str, headers: dict[str, str], timeout: float) -> str:
+    """Why an HLS manifest would not play, or '' when it would.
+
+    A live manifest is no proof of life: a stale master still lists variants
+    and segments that are long gone (Red Bull TV, Real Madrid TV), so follow it
+    one variant and one segment deep.
+    """
+    text = _as_text(body)
+    if HLS_DRM_RE.search(text):
+        return "drm"
+    if "#EXT-X-STREAM-INF" in text:
+        variants = _hls_uris(text)
+        if not variants:
+            return "hls_no_variants"
+        # A master may list a dozen renditions; give up only if two of them fail.
+        reason: tuple[str, str] | str = "hls_no_variants"
+        for variant in dict.fromkeys((variants[len(variants) // 2], variants[-1])):
+            reason = _variant_dead_reason(urljoin(url, variant), headers, timeout)
+            if isinstance(reason, tuple):
+                break
+        if not isinstance(reason, tuple):
+            return reason
+        text, url = reason
+    media = re.search(r'#EXT-X-MAP:[^\n]*URI="([^"]+)"', text)
+    if media:
+        segment = media.group(1)
+    else:
+        uris = _hls_uris(text)
+        if not uris:
+            # Low-latency HLS offers no whole segment to try.
+            return "" if "#EXT-X-PART" in text else "hls_no_segments"
+        # The newest segment of a sliding live window is the one still served,
+        # unless the read limit cut the last line short.
+        segment = uris[-1] if text.endswith("\n") or len(uris) == 1 else uris[-2]
+    return _media_dead_reason("hls_segment", urljoin(url, segment), headers, timeout)
+
+
+def _variant_dead_reason(variant: str, headers: dict[str, str], timeout: float) -> tuple[str, str] | str:
+    """Fetch one variant playlist; returns (text, final url), else the reason it failed."""
+    # A long live window lists hundreds of segments: read the whole playlist.
+    got = _follow(variant, headers, timeout, limit=1_000_000)
+    if isinstance(got, str):
+        return f"hls_variant_{got}"
+    status, _ctype, vbody, vurl = got
+    if status not in (200, 206):
+        return f"hls_variant_http_{status}"
+    text = _as_text(vbody)
+    if "#extm3u" not in text[:2048].lower():
+        return "hls_variant_not_hls"
+    if HLS_DRM_RE.search(text):
+        return "drm"
+    return text, vurl or variant
+
+
+def _media_dead_reason(label: str, url: str, headers: dict[str, str], timeout: float) -> str:
+    """Check that a segment or media file is actually served."""
+    got = _follow(url, {**headers, "Range": "bytes=0-"}, timeout)
+    if isinstance(got, str):
+        return f"{label}_{got}"
+    status, _ctype, sbody, _surl = got
+    if status not in (200, 206):
+        return f"{label}_http_{status}"
+    if not sbody:
+        return f"{label}_empty"
+    return ""
+
+
+def dash_dead_reason(body: bytes, url: str, headers: dict[str, str], timeout: float) -> str:
+    """Same question for an MPD; the first representation BaseURL is followed when there is one."""
+    text = _as_text(body)
+    if "<ContentProtection" in text:
+        return "drm"
+    base = re.search(r"<Representation[^>]*>.*?<BaseURL>([^<]+)</BaseURL>", text, re.S)
+    if not base:
+        return ""  # segment templates are left to the player
+    return _media_dead_reason("dash_base", urljoin(url, base.group(1).strip()), headers, timeout)
+
+
+def stream_dead_reason(
+    kind: str, body: bytes, url: str, headers: dict[str, str], timeout: float
+) -> str:
+    if kind == "hls":
+        return hls_dead_reason(body, url, headers, timeout)
+    if kind == "dash":
+        return dash_dead_reason(body, url, headers, timeout)
+    return ""
 
 
 def check_stream(ch: Channel, timeout: float) -> CheckResult:
@@ -695,6 +838,9 @@ def check_stream(ch: Channel, timeout: float) -> CheckResult:
 
     kind = classify_body(body, ctype, final_url or ch.url)
     if kind in PASS_KINDS:
+        dead = stream_dead_reason(kind, body, final_url or ch.url, headers, timeout)
+        if dead:
+            return CheckResult(False, dead, status=status, content_type=ctype, kind=kind)
         return CheckResult(True, "ok", status=status, content_type=ctype, kind=kind)
     if kind == "html":
         return CheckResult(False, "html_body", status=status, content_type=ctype, kind=kind)
@@ -744,6 +890,7 @@ def write_m3u(path: Path, channels: list[tuple[Channel, CheckResult]]) -> None:
         "Portugal News": [],
         "Portugal Radio": [],
         "Portugal Beachcam": [],
+        "International": [],
     }
     for ch, result in channels:
         grouped.setdefault(classify_group(ch), []).append((ch, result))
@@ -754,11 +901,12 @@ def write_m3u(path: Path, channels: list[tuple[Channel, CheckResult]]) -> None:
         "Portugal News",
         "Portugal Radio",
         "Portugal Beachcam",
+        "International",
     ]
     lines = [
         f'#EXTM3U url-tvg="{EPG_URL}"',
         f"# Generated by build_portugal_playlist.py on {dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
-        "# Free public Portugal FTA / official streams only. Not for premium or unauthorized restreams.",
+        "# Free public official streams only. Not for premium or unauthorized restreams.",
         "",
     ]
     for group in order:
@@ -807,6 +955,7 @@ def write_summary(
     working: list[tuple[Channel, CheckResult]],
     failed: list[tuple[Channel, CheckResult]],
     elapsed: float,
+    portugal: int = 0,
 ) -> str:
     group_counts: dict[str, int] = {}
     for ch, _ in working:
@@ -848,6 +997,7 @@ def write_summary(
         f"Unique stream URLs: {unique}",
         f"Tested: {tested}",
         f"Working: {len(working)}",
+        f"Portugal playlist: {portugal} channels; plus playlist with international: {len(working)}",
         f"Failed: {len(failed)}",
         "",
         "Working by group:",
@@ -923,9 +1073,15 @@ def build(args: argparse.Namespace) -> int:
         log(f"  {len(parsed)} entries")
         for ch in parsed:
             ok, reason = keep_channel(
-                ch, src["id"], args.include_beachcams, args.include_radio
+                ch,
+                src["id"],
+                args.include_beachcams,
+                args.include_radio,
+                include_international=True,
             )
             if ok:
+                if reason == "international":
+                    ch = replace(ch, international=True)
                 if normalize_id(ch.tvg_id) == "fifaplus.uk":
                     ch = replace(ch, name="FIFA+ Português")
                 kept.append(ch)
@@ -942,16 +1098,23 @@ def build(args: argparse.Namespace) -> int:
     log(f"Testing {len(unique)} streams (timeout={args.timeout}s, concurrency={args.concurrency})...")
     working, failed = probe_all(unique, timeout=args.timeout, concurrency=args.concurrency)
     selected = pick_best_per_channel(working)
+    # The published Portugal list stays Portugal-only; international channels go
+    # into a second "plus" playlist.
+    portugal_only = [pair for pair in selected if not pair[0].international]
     dropped_alts = len(working) - len(selected)
     if dropped_alts:
         log(f"Dropped {dropped_alts} duplicate working URL(s) for the same channel")
 
     playlist_path = OUTPUT_DIR / "portugal.m3u"
+    plus_path = OUTPUT_DIR / "portugal_plus.m3u"
     failures_path = OUTPUT_DIR / "failures.log"
     summary_path = OUTPUT_DIR / "summary.txt"
-    write_m3u(playlist_path, selected)
-    (ROOT / "portugal.m3u").write_text(playlist_path.read_text(encoding="utf-8"), encoding="utf-8")
-    (ROOT / "index.m3u").write_text(playlist_path.read_text(encoding="utf-8"), encoding="utf-8")
+    write_m3u(playlist_path, portugal_only)
+    write_m3u(plus_path, selected)
+    playlist_text = playlist_path.read_text(encoding="utf-8")
+    (ROOT / "portugal.m3u").write_text(playlist_text, encoding="utf-8")
+    (ROOT / "index.m3u").write_text(playlist_text, encoding="utf-8")
+    (ROOT / "index_plus.m3u").write_text(plus_path.read_text(encoding="utf-8"), encoding="utf-8")
     write_failures(failures_path, failed)
     summary = write_summary(
         summary_path,
@@ -962,10 +1125,13 @@ def build(args: argparse.Namespace) -> int:
         working=selected,
         failed=failed,
         elapsed=time.time() - started,
+        portugal=len(portugal_only),
     )
     meta = {
         "playlist": str(playlist_path),
-        "working": len(selected),
+        "working": len(portugal_only),
+        "plus_playlist": str(plus_path),
+        "plus_working": len(selected),
         "failed": len(failed),
         "unique": len(unique),
     }
@@ -973,10 +1139,11 @@ def build(args: argparse.Namespace) -> int:
     log("")
     log(summary)
     log(f"Wrote {playlist_path}")
+    log(f"Wrote {plus_path}")
     log(f"Wrote {failures_path}")
     log(f"Wrote {summary_path}")
-    log(f"Published copy: {ROOT / 'index.m3u'}")
-    return 0 if selected else 1
+    log(f"Published copies: {ROOT / 'index.m3u'} (Portugal), {ROOT / 'index_plus.m3u'} (plus international)")
+    return 0 if portugal_only else 1
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
