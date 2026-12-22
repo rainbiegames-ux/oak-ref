@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Build a cleaned Portugal free-to-air IPTV playlist.
 
-Fetches public M3U sources, keeps official FTA / public streams, tests each
+Fetches public M3U sources, keeps official FTA / public TV streams, tests each
 URL with a real GET (not HEAD), and writes a well-formed M3U of working
-channels plus a failure log and summary.
+channels plus a failure log and summary. Radio stations are omitted unless
+you pass --include-radio.
 
 Re-run anytime:
 
@@ -69,11 +70,40 @@ EPG_URL = (
 )
 
 DEFAULT_UA = (
-    "Mozilla/5.0 (X11; Linux x86_64; rv:132.0) Gecko/20100101 Firefox/132.0"
+    "Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
 )
+# RTP's CDN returns HTTP 204 empty mpegurl to VLC's built-in User-Agent.
+RTP_VLC_UA = DEFAULT_UA
+RTP_ORIGIN = "https://www.rtp.pt"
+RTP_CDN_HOST = "streaming-live.rtp.pt"
 PLAYER_ACCEPT = (
     "application/vnd.apple.mpegurl, application/x-mpegURL, application/dash+xml, "
     "audio/mpegurl, application/octet-stream, */*"
+)
+
+# Longest-first URL fragments → RTP Play /direto/ slug (Referer).
+RTP_PLAY_SLUGS = (
+    ("antena1acores", "antena1acores"),
+    ("antena1madeira", "antena1madeira"),
+    ("antena3madeira", "antena3madeira"),
+    ("antena1fado", "antena1fado"),
+    ("antena2jazzin", "antena2jazzin"),
+    ("antena2opera", "antena2opera"),
+    ("antena180", "antena1"),
+    ("antena280", "antena2"),
+    ("antena380", "antena3"),
+    ("rtpacores", "rtpacores"),
+    ("rtpmadeira", "rtmadeira"),
+    ("rtpafrica", "rtpafrica"),
+    ("rtpmem", "rtpmemoria"),
+    ("lusitania", "lusitania"),
+    ("rdpint", "rtpinternacional"),
+    ("rdpafrica", "rtpafrica"),
+    ("zigzag", "zigzag"),
+    ("rtp1", "rtp1"),
+    ("rtp2", "rtp2"),
+    ("rtpn", "rtpnoticias"),
+    ("rtpi", "rtpinternacional"),
 )
 
 SKIP_M3UPT_GROUPS = {
@@ -95,6 +125,8 @@ PREMIUM_RE = re.compile(
         dazn |
         bein(\s*sports)? |
         eurosport |
+        benfica\s*tv | \bbtv\b |
+        sporting\s*tv | sportingtv |
         tvcine | tv\s*cine |
         hbo | cinemax |
         axn |
@@ -107,6 +139,15 @@ PREMIUM_RE = re.compile(
     )\b
     """,
     re.IGNORECASE | re.VERBOSE,
+)
+
+# Official FAST sports feeds in M3UPT whose tvg-id is not .pt (skipped by country filter).
+# Benfica TV / Sport TV / Sporting TV are pay-TV and stay out.
+M3UPT_SPORTS_IDS = frozenset({"fifaplus.uk", "fueltv.at"})
+
+SPORTS_RE = re.compile(
+    r"canal\s*11|porto\s*canal|\bfifa\s*\+|\bfuel\s*tv\b",
+    re.IGNORECASE,
 )
 
 NEWS_RE = re.compile(
@@ -252,7 +293,61 @@ def vlc_to_header(key: str, val: str) -> tuple[str, str] | None:
     header = mapping.get(key)
     if not header or not val:
         return None
-    return header, val
+    return header, val.strip().strip('"')
+
+
+def is_rtp_cdn(url: str) -> bool:
+    host = (urlparse(url).hostname or "").lower()
+    return host == RTP_CDN_HOST or host.endswith("." + RTP_CDN_HOST)
+
+
+def rtp_play_referer(url: str) -> str:
+    path = urlparse(url).path.lower()
+    for fragment, slug in RTP_PLAY_SLUGS:
+        if fragment in path:
+            return f"{RTP_ORIGIN}/play/direto/{slug}"
+    return f"{RTP_ORIGIN}/play/"
+
+
+def ensure_rtp_player_headers(ch: Channel) -> Channel:
+    """Force a browser UA on RTP CDN URLs. VLC's default UA gets HTTP 204."""
+    if not is_rtp_cdn(ch.url):
+        return ch
+    headers = dict(ch.headers)
+    headers["User-Agent"] = RTP_VLC_UA
+    headers["Origin"] = RTP_ORIGIN
+    headers["Referer"] = rtp_play_referer(ch.url)
+    vlc_opts = [
+        f"#EXTVLCOPT:http-user-agent={RTP_VLC_UA}",
+        f"#EXTVLCOPT:http-origin={RTP_ORIGIN}",
+        f"#EXTVLCOPT:http-referrer={headers['Referer']}",
+    ]
+    return replace(ch, headers=headers, vlc_opts=vlc_opts)
+
+
+def vlc_opt_lines(ch: Channel) -> list[str]:
+    """Emit EXTVLCOPT without quotes so VLC does not send quoted User-Agent."""
+    ch = ensure_rtp_player_headers(ch)
+    lines: list[str] = []
+    ua = (ch.headers.get("User-Agent") or "").strip().strip('"')
+    origin = (ch.headers.get("Origin") or "").strip().strip('"')
+    referer = (ch.headers.get("Referer") or "").strip().strip('"')
+    if ua:
+        lines.append(f"#EXTVLCOPT:http-user-agent={ua}")
+    if origin:
+        lines.append(f"#EXTVLCOPT:http-origin={origin}")
+    if referer:
+        lines.append(f"#EXTVLCOPT:http-referrer={referer}")
+    if lines:
+        return lines
+    cleaned: list[str] = []
+    for raw in ch.vlc_opts:
+        if not raw.startswith("#EXTVLCOPT:"):
+            cleaned.append(raw)
+            continue
+        key, _, val = raw[len("#EXTVLCOPT:") :].partition("=")
+        cleaned.append(f"#EXTVLCOPT:{key.strip()}={val.strip().strip(chr(34))}")
+    return cleaned
 
 
 def channel_from_extinf(
@@ -348,9 +443,27 @@ def is_youtube(url: str) -> bool:
     return host in {"youtube.com", "www.youtube.com", "youtu.be", "www.youtu.be"}
 
 
-def keep_channel(ch: Channel, source_id: str, include_beachcams: bool) -> tuple[bool, str]:
+def is_radio(ch: Channel) -> bool:
+    group = ch.group_title.strip().lower()
+    if group in {"rádios", "radios", "radio", "portugal radio"}:
+        return True
+    blob = f"{ch.name} {ch.tvg_id}"
+    if re.search(r"r[aá]dio", blob, re.I):
+        return True
+    if "/liveradio/" in ch.url.lower():
+        return True
+    if re.search(r"\b(onfm|on\s*fm|avfm|batida\.fm)\b", blob, re.I):
+        return True
+    return False
+
+
+def keep_channel(
+    ch: Channel, source_id: str, include_beachcams: bool, include_radio: bool = False
+) -> tuple[bool, str]:
     if is_youtube(ch.url):
         return False, "youtube"
+    if not include_radio and is_radio(ch):
+        return False, "radio"
     if is_premium(ch):
         return False, "premium"
     if DROP_NAME_RE.search(ch.name):
@@ -367,7 +480,7 @@ def keep_channel(ch: Channel, source_id: str, include_beachcams: bool) -> tuple[
         ):
             return False, f"skipped_group:{ch.group_title}"
         if group == "rádios" or group == "radios":
-            return True, "ok"
+            return include_radio, "ok" if include_radio else "radio"
         if group == "fallback":
             if "euronews" in ch.name.lower() and "pt" in ch.name.lower():
                 return True, "ok"
@@ -376,6 +489,10 @@ def keep_channel(ch: Channel, source_id: str, include_beachcams: bool) -> tuple[
             if country == "pt":
                 return True, "ok"
             if "euronews" in ch.name.lower() and re.search(r"\bpt\b", ch.name, re.I):
+                return True, "ok"
+            if normalize_id(ch.tvg_id) in M3UPT_SPORTS_IDS:
+                if re.search(r"fuel\s*tv\s*br", ch.name, re.I):
+                    return False, "not_portugal"
                 return True, "ok"
             return False, "not_portugal"
         if include_beachcams and group == "beachcam":
@@ -403,6 +520,8 @@ def classify_group(ch: Channel) -> str:
         return "Portugal News"
     if orig in {"beachcam", "portugal beachcam"}:
         return "Portugal Beachcam"
+    if orig in {"portugal sports", "sports"} or SPORTS_RE.search(blob):
+        return "Portugal Sports"
     return "Portugal TV"
 
 
@@ -541,6 +660,7 @@ def http_get(url: str, headers: dict[str, str], timeout: float) -> tuple[int, st
 
 
 def check_stream(ch: Channel, timeout: float) -> CheckResult:
+    ch = ensure_rtp_player_headers(ch)
     headers = {
         "User-Agent": ch.headers.get("User-Agent", DEFAULT_UA),
         "Accept": PLAYER_ACCEPT,
@@ -591,6 +711,7 @@ def _result_score(ch: Channel, result: CheckResult) -> tuple:
     kind_rank = {"hls": 3, "dash": 2, "mpegts": 1, "audio": 1, "": 0}
     return (
         kind_rank.get(result.kind, 0),
+        1 if ch.headers.get("User-Agent") else 0,
         0 if ch.kodi_props else 1,
         ch.priority,
         1 if ch.tvg_logo else 0,
@@ -619,6 +740,7 @@ def pick_best_per_channel(working: list[tuple[Channel, CheckResult]]) -> list[tu
 def write_m3u(path: Path, channels: list[tuple[Channel, CheckResult]]) -> None:
     grouped: dict[str, list[tuple[Channel, CheckResult]]] = {
         "Portugal TV": [],
+        "Portugal Sports": [],
         "Portugal News": [],
         "Portugal Radio": [],
         "Portugal Beachcam": [],
@@ -626,7 +748,13 @@ def write_m3u(path: Path, channels: list[tuple[Channel, CheckResult]]) -> None:
     for ch, result in channels:
         grouped.setdefault(classify_group(ch), []).append((ch, result))
 
-    order = ["Portugal TV", "Portugal News", "Portugal Radio", "Portugal Beachcam"]
+    order = [
+        "Portugal TV",
+        "Portugal Sports",
+        "Portugal News",
+        "Portugal Radio",
+        "Portugal Beachcam",
+    ]
     lines = [
         f'#EXTM3U url-tvg="{EPG_URL}"',
         f"# Generated by build_portugal_playlist.py on {dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
@@ -648,8 +776,9 @@ def write_m3u(path: Path, channels: list[tuple[Channel, CheckResult]]) -> None:
             for key in ("tvg-chno", "tvg-language", "tvg-country"):
                 if ch.extra_attrs.get(key):
                     attr_parts.append(f'{key}="{ch.extra_attrs[key]}"')
+            ch = ensure_rtp_player_headers(ch)
             lines.append(f'#EXTINF:-1 {" ".join(attr_parts)},{ch.name}')
-            for opt in ch.vlc_opts:
+            for opt in vlc_opt_lines(ch):
                 lines.append(opt)
             for prop in ch.kodi_props:
                 lines.append(prop)
@@ -699,7 +828,6 @@ def write_summary(
         notable.append((ch, result))
     notable.sort(
         key=lambda pair: (
-            classify_group(pair[0]) == "Portugal Radio",
             -pair[0].priority,
             pair[0].name.casefold(),
         )
@@ -794,13 +922,19 @@ def build(args: argparse.Namespace) -> int:
         fetched_counts[src["id"]] = len(parsed)
         log(f"  {len(parsed)} entries")
         for ch in parsed:
-            ok, reason = keep_channel(ch, src["id"], args.include_beachcams)
+            ok, reason = keep_channel(
+                ch, src["id"], args.include_beachcams, args.include_radio
+            )
             if ok:
+                if normalize_id(ch.tvg_id) == "fifaplus.uk":
+                    ch = replace(ch, name="FIFA+ Português")
                 kept.append(ch)
             else:
                 skipped[reason] = skipped.get(reason, 0) + 1
 
-    unique = expand_official_variants(merge_by_url(kept))
+    unique = [
+        ensure_rtp_player_headers(ch) for ch in expand_official_variants(merge_by_url(kept))
+    ]
     log(f"Kept {len(kept)} FTA/Portugal entries, {len(unique)} unique URLs")
     if skipped:
         log("Filter skips: " + ", ".join(f"{k}={v}" for k, v in sorted(skipped.items())))
@@ -817,6 +951,7 @@ def build(args: argparse.Namespace) -> int:
     summary_path = OUTPUT_DIR / "summary.txt"
     write_m3u(playlist_path, selected)
     (ROOT / "portugal.m3u").write_text(playlist_path.read_text(encoding="utf-8"), encoding="utf-8")
+    (ROOT / "index.m3u").write_text(playlist_path.read_text(encoding="utf-8"), encoding="utf-8")
     write_failures(failures_path, failed)
     summary = write_summary(
         summary_path,
@@ -840,6 +975,7 @@ def build(args: argparse.Namespace) -> int:
     log(f"Wrote {playlist_path}")
     log(f"Wrote {failures_path}")
     log(f"Wrote {summary_path}")
+    log(f"Published copy: {ROOT / 'index.m3u'}")
     return 0 if selected else 1
 
 
@@ -851,6 +987,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--include-beachcams",
         action="store_true",
         help="Include M3UPT beach webcam streams",
+    )
+    p.add_argument(
+        "--include-radio",
+        action="store_true",
+        help="Include radio streams (omitted by default)",
     )
     return p.parse_args(argv)
 
